@@ -1,0 +1,215 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidEducationLevel(level) {
+      return level is string && level.size() >= 5 && level.size() <= 16 && level in [
+        'lop-1',
+        'lop-2',
+        'lop-3',
+        'lop-4',
+        'lop-5',
+        'lop-6',
+        'lop-7',
+        'lop-8',
+        'lop-9',
+        'lop-10',
+        'lop-11',
+        'lop-12',
+        'dai-hoc'
+      ];
+    }
+
+    function isValidPlayerProgress(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'displayName',
+          'educationLevelId',
+          'highestUnlockedStage',
+          'bestScore',
+          'totalVictories',
+          'totalCorrectAnswers',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'displayName',
+          'educationLevelId',
+          'highestUnlockedStage',
+          'bestScore',
+          'totalVictories',
+          'totalCorrectAnswers',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 60
+        && isValidEducationLevel(data.educationLevelId)
+        && data.highestUnlockedStage is int
+        && data.highestUnlockedStage >= 0
+        && data.highestUnlockedStage <= 2
+        && data.bestScore is int
+        && data.bestScore >= 0
+        && data.bestScore <= 1000000
+        && data.totalVictories is int
+        && data.totalVictories >= 0
+        && data.totalVictories <= 100000
+        && data.totalCorrectAnswers is int
+        && data.totalCorrectAnswers >= 0
+        && data.totalCorrectAnswers <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVoyageRecord(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'playerName',
+          'stageId',
+          'levelId',
+          'score',
+          'elapsedSeconds',
+          'correctAnswers',
+          'totalWrongAnswers',
+          'teleportCount',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'playerName',
+          'stageId',
+          'levelId',
+          'score',
+          'elapsedSeconds',
+          'correctAnswers',
+          'totalWrongAnswers',
+          'teleportCount',
+          'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.playerName is string
+        && data.playerName.size() >= 1
+        && data.playerName.size() <= 60
+        && data.stageId is int
+        && data.stageId >= 0
+        && data.stageId <= 2
+        && isValidEducationLevel(data.levelId)
+        && data.score is int
+        && data.score >= 0
+        && data.score <= 1000000
+        && data.elapsedSeconds is int
+        && data.elapsedSeconds >= 0
+        && data.elapsedSeconds <= 86400
+        && data.correctAnswers is int
+        && data.correctAnswers >= 0
+        && data.correctAnswers <= 500
+        && data.totalWrongAnswers is int
+        && data.totalWrongAnswers >= 0
+        && data.totalWrongAnswers <= 500
+        && data.teleportCount is int
+        && data.teleportCount >= 0
+        && data.teleportCount <= 100
+        && data.createdAt is timestamp;
+    }
+
+    // Collection: playerProgress (strictly owner-scoped, zero PII)
+    match /playerProgress/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidPlayerProgress(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidPlayerProgress(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update preferred education level or display name
+          incoming().diff(existing()).affectedKeys().hasOnly(['educationLevelId', 'displayName', 'updatedAt'])
+          // Action: Record completed voyage progress (monotonic high-water marks)
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'educationLevelId',
+              'highestUnlockedStage',
+              'bestScore',
+              'totalVictories',
+              'totalCorrectAnswers',
+              'updatedAt'
+            ])
+            && incoming().highestUnlockedStage >= existing().highestUnlockedStage
+            && incoming().bestScore >= existing().bestScore
+            && incoming().totalVictories >= existing().totalVictories
+            && incoming().totalCorrectAnswers >= existing().totalCorrectAnswers
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+    }
+
+    // Collection: voyageRecords (owner-scoped append-only completed runs)
+    match /voyageRecords/{recordId} {
+      allow get: if isSignedIn()
+        && isValidId(recordId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(recordId)
+        && isValidVoyageRecord(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(recordId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

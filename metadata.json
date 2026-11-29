@@ -1,0 +1,8 @@
+{
+  "name": "Remix Vượt Sóng Ra Đảo",
+  "description": "Game phiêu lưu lái thuyền vượt đại dương từ đất liền ra hòn đảo qua ba hải trình đầy thử thách.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

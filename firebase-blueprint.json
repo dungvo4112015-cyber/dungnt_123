@@ -1,0 +1,176 @@
+{
+  "entities": {
+    "PlayerProgress": {
+      "title": "PlayerProgress",
+      "description": "Private player progression, preferred grade level (Lớp 1 to Đại học), unlocked stages, and best score.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the player."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display name shown in the player's voyage log."
+        },
+        "educationLevelId": {
+          "type": "string",
+          "enum": [
+            "lop-1",
+            "lop-2",
+            "lop-3",
+            "lop-4",
+            "lop-5",
+            "lop-6",
+            "lop-7",
+            "lop-8",
+            "lop-9",
+            "lop-10",
+            "lop-11",
+            "lop-12",
+            "dai-hoc"
+          ],
+          "maxLength": 16,
+          "description": "Selected education grade level from Lớp 1 to Đại học."
+        },
+        "highestUnlockedStage": {
+          "type": "integer",
+          "description": "Highest unlocked stage index (0 to 2)."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Highest single-run score achieved by the player."
+        },
+        "totalVictories": {
+          "type": "integer",
+          "description": "Total completed island voyages."
+        },
+        "totalCorrectAnswers": {
+          "type": "integer",
+          "description": "Cumulative quiz questions answered correctly."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when progress record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when progress record was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "educationLevelId",
+        "highestUnlockedStage",
+        "bestScore",
+        "totalVictories",
+        "totalCorrectAnswers",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VoyageRecord": {
+      "title": "VoyageRecord",
+      "description": "Immutable completed island voyage record owned by a single player.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the player."
+        },
+        "playerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Player display name at completion."
+        },
+        "stageId": {
+          "type": "integer",
+          "description": "Completed stage index (0 to 2)."
+        },
+        "levelId": {
+          "type": "string",
+          "enum": [
+            "lop-1",
+            "lop-2",
+            "lop-3",
+            "lop-4",
+            "lop-5",
+            "lop-6",
+            "lop-7",
+            "lop-8",
+            "lop-9",
+            "lop-10",
+            "lop-11",
+            "lop-12",
+            "dai-hoc"
+          ],
+          "maxLength": 16,
+          "description": "Grade level used during the voyage."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Total score earned in the voyage."
+        },
+        "elapsedSeconds": {
+          "type": "integer",
+          "description": "Completion time in seconds."
+        },
+        "correctAnswers": {
+          "type": "integer",
+          "description": "Number of correct quiz answers."
+        },
+        "totalWrongAnswers": {
+          "type": "integer",
+          "description": "Number of wrong quiz answers."
+        },
+        "teleportCount": {
+          "type": "integer",
+          "description": "Number of times teleported back to Main Island."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when voyage completed."
+        }
+      },
+      "required": [
+        "ownerId",
+        "playerName",
+        "stageId",
+        "levelId",
+        "score",
+        "elapsedSeconds",
+        "correctAnswers",
+        "totalWrongAnswers",
+        "teleportCount",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/playerProgress/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerProgress"
+      },
+      "description": "Stores each signed-in player's private grade level preference, unlocked stages, and cumulative scores."
+    },
+    "/voyageRecords/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/VoyageRecord"
+      },
+      "description": "Stores each signed-in player's completed island voyage history."
+    }
+  }
+}

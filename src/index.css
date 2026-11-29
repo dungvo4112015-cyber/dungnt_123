@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: #07263a;
+    color: #faf3e3;
+    -webkit-font-smoothing: antialiased;
+    touch-action: none;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-stroke {
+  paint-order: stroke fill;
+  text-shadow:
+    0 2px 8px rgba(4, 18, 28, 0.85),
+    0 1px 0 rgba(4, 18, 28, 0.92);
+}
+
+/* Hand-crafted nautical brass-trimmed surfaces (zero backdrop-filter over Canvas2D) */
+.nautical-panel {
+  background: linear-gradient(168deg, rgba(11, 44, 65, 0.94) 0%, rgba(6, 25, 39, 0.96) 100%);
+  border: 1px solid rgba(232, 190, 102, 0.44);
+  box-shadow:
+    0 14px 34px rgba(2, 12, 20, 0.5),
+    inset 0 1px 0 rgba(255, 238, 194, 0.2),
+    inset 0 -1px 0 rgba(3, 14, 22, 0.65);
+}
+
+.nautical-modal {
+  background: linear-gradient(168deg, #0d324b 0%, #071e2f 100%);
+  border: 1.5px solid rgba(235, 195, 108, 0.68);
+  box-shadow:
+    0 24px 60px rgba(2, 10, 18, 0.72),
+    inset 0 1px 0 rgba(255, 240, 200, 0.28),
+    inset 0 0 0 4px rgba(235, 195, 108, 0.08);
+}
+
+.title-gold-text {
+  background: linear-gradient(180deg, #fffaf0 0%, #fae2a0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 10px rgba(4, 18, 28, 0.82));
+}
+
+.btn-coral {
+  background: linear-gradient(180deg, #e76742 0%, #cb4927 100%);
+  border: 1px solid rgba(255, 196, 158, 0.68);
+  box-shadow:
+    0 10px 24px rgba(180, 56, 24, 0.38),
+    inset 0 1px 0 rgba(255, 234, 212, 0.42);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), filter 150ms ease, box-shadow 150ms ease;
+}
+
+.btn-coral:hover {
+  filter: brightness(1.07);
+  box-shadow:
+    0 12px 28px rgba(206, 68, 32, 0.48),
+    inset 0 1px 0 rgba(255, 240, 222, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-coral:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.btn-level-active {
+  background: linear-gradient(180deg, #1d5f84 0%, #113e5a 100%);
+  border-color: #f3ca6d;
+  color: #fff9ea;
+  box-shadow:
+    0 4px 14px rgba(243, 202, 109, 0.22),
+    inset 0 1px 0 rgba(255, 240, 196, 0.34);
+}
+
+.btn-level-idle {
+  background: rgba(8, 33, 49, 0.88);
+  border-color: rgba(65, 118, 148, 0.45);
+  color: #cde2ee;
+}
+
+.btn-level-idle:hover {
+  background: rgba(15, 53, 77, 0.94);
+  border-color: rgba(130, 189, 219, 0.72);
+  color: #fff7e6;
+}
+
+.stage-card-active {
+  background: linear-gradient(135deg, rgba(21, 74, 104, 0.96) 0%, rgba(12, 46, 68, 0.96) 100%);
+  border-color: #ecc066;
+  color: #fff9eb;
+  box-shadow:
+    0 8px 20px rgba(4, 18, 28, 0.4),
+    inset 0 1px 0 rgba(255, 240, 198, 0.26);
+}
+
+.stage-card-idle {
+  background: rgba(8, 33, 49, 0.84);
+  border-color: rgba(60, 108, 136, 0.46);
+  color: #d6e8f2;
+}
+
+.stage-card-idle:hover {
+  background: rgba(14, 52, 76, 0.94);
+  border-color: rgba(114, 174, 204, 0.72);
+}
+
+.brass-divider {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(235, 195, 108, 0.55) 0%, rgba(235, 195, 108, 0.16) 65%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
